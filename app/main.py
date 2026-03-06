@@ -50,7 +50,20 @@ def get_stats(short_code: str):
         "clicks": int(clicks) if clicks else 0,
         "created_at": created,
     }
+@app.get("/health")
+def health():
+    uptime = time.time() - START_TIME
+    try:
+        r.ping()
+        redis_status = "connected"
+    except:
+        redis_status = "disconnected"
 
+    return {
+        "status": "ok",
+        "uptime_seconds": uptime,
+        "redis": redis_status
+    }
 
 @app.get("/{short_code}")
 def redirect_to_url(short_code: str):
@@ -59,3 +72,6 @@ def redirect_to_url(short_code: str):
         raise HTTPException(status_code=404, detail="Short URL not found")
     r.incr(f"clicks:{short_code}")
     return RedirectResponse(url=url)
+
+
+
